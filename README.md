@@ -29,5 +29,6 @@
   - Кофемашина: [Coffee Machine](https://sketchfab.com/3d-models/coffee-machine-62e99b3760e84e4193857f0d7c1bafdb), автор Whitend.
   - Стиральная машина: [غساله4](https://sketchfab.com/3d-models/4-a2dce5767c2941988e3bd90e41ba80c9), автор eyes360vr.
   - Одежда: [Hangers W Clothes](https://sketchfab.com/3d-models/none-6df08ef8a8504504911ef520cd870aa8), автор melaamory, и [Hanging Shirt By Camille Kleinman](https://sketchfab.com/3d-models/none-117fc4a6e8304a858dfaf2adc2c782a0), автор camillekleinman.
+- Музыка румтура: [«Amberlight»](https://www.scottbuckley.com.au/library/amberlight/) by Scott Buckley – released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ru), www.scottbuckley.com.au. Громкость выровнена, файл уменьшен.
 - Рисунок дерева и ткани в комнатах: [Poly Haven](https://polyhaven.com), материалы laminate_floor_02, white_oak_veneer и rough_linen, CC0.
 - Скрипты three.js и fflate: лицензия MIT, тексты в файле [licenses.txt](licenses.txt).
