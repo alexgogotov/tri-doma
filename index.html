@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Три дома над морем</title>
+<meta name="description" content="Проект трёх домов на склоне над морем. Пройдите по комнатам, поднимитесь на террасу и посмотрите, какой вид открывается с каждого этажа.">
+<link rel="canonical" href="https://alexgogotov.github.io/tri-doma/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Три дома над морем">
+<meta property="og:description" content="Проект трёх домов на склоне над морем. Пройдите по комнатам, поднимитесь на террасу и посмотрите, какой вид открывается с каждого этажа.">
+<meta property="og:url" content="https://alexgogotov.github.io/tri-doma/">
+<meta property="og:image" content="https://alexgogotov.github.io/tri-doma/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Три белых дома с террасами на крышах, за ними зелёный склон и море">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b343d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--deep:#0b343d;--deep2:#12464f;--line:#2a5f68;--ink:#fff;--soft:#b9d3d5;--sea:#4cc3dc;--clay:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 348px}
+#stage{position:relative;overflow:hidden;background:#9fc4d6}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+#view:active{cursor:grabbing}
+#veil{position:absolute;inset:0;display:grid;place-items:center;font-size:1.15rem;background:var(--deep);opacity:0;pointer-events:none}
+#cap{position:absolute;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 10px #0b343dcc,0 0 2px #0b343d99;max-width:min(30rem,calc(100% - 36px))}
+h1{margin:0;font-size:clamp(20px,2.3vw,30px);line-height:1.08;font-weight:700;letter-spacing:-.01em}
+#cap p{margin:.35em 0 0;font-size:15px}
+#where{font-weight:600}
+#tags span{position:absolute;left:0;top:0;padding:3px 10px 4px;border-radius:99px;background:var(--deep);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
+#navs{position:absolute;left:max(18px,env(safe-area-inset-left));right:18px;bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:8px;pointer-events:none}
+#navs nav{display:flex;flex-wrap:wrap;gap:6px}
+#navs button{pointer-events:auto}
+#list button{background:#12464fe0}
+#list button[aria-pressed=true]{background:#fff}
+#floors{display:flex;flex:none;gap:4px;padding:4px;margin:-4px 6px -4px 0;border-radius:14px;background:#0b343dd9;pointer-events:auto}
+#floors button{background:none;padding:0 13px}
+#floors button:hover{background:var(--deep2)}
+#floors button[aria-pressed=true]{background:#fff}
+#list{display:contents}
+#tour{display:none;gap:6px;max-width:820px}
+#tour>button{display:flex;align-items:center;justify-content:center;gap:9px;flex:none}
+#play{min-width:9.6rem;background:var(--clay);color:#1c0d06;font-weight:600}
+#play:hover{background:#ff8259}
+#tour svg,#views svg{width:15px;height:15px;fill:currentColor;flex:none}
+#play svg{display:none}
+#play[data-s=pause] .i1,#play[data-s=play] .i2,#play[data-s=again] .i3{display:block}
+#legs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;flex:1;background:var(--deep);border-radius:10px}
+#legs button{background:none;padding:0 8px 5px;position:relative;white-space:nowrap}
+#legs button:hover{background:var(--deep2)}
+#legs button[aria-current=true]{font-weight:600}
+#legs i{position:absolute;left:12px;right:12px;bottom:7px;height:3px;border-radius:2px;background:#ffffff3d;overflow:hidden}
+#legs u{display:block;height:100%;background:var(--sea);transform:scaleX(0);transform-origin:left}
+#views [data-v=tour]{display:flex;align-items:center;gap:9px}
+#views [data-v=tour] svg{fill:var(--clay)}
+body.touring{grid-template-columns:minmax(0,1fr)}
+.touring aside,.touring #views,.touring #rooms{display:none!important}
+.touring #tour{display:flex}
+.touring:not(.resting) #pad{display:none!important}
+.tight{display:none}
+body:not([data-in]) #rooms,[data-in=""] #rooms{display:none!important}
+button,select{font:inherit;color:inherit;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--deep);cursor:pointer}
+button:hover{background:var(--deep2)}
+button[aria-pressed=true]{background:#fff;color:var(--deep);font-weight:600}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+aside{background:var(--deep);padding:18px max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) 18px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:22px}
+h2{margin:0 0 10px;font-size:19px;line-height:1.2;font-weight:700}
+#houses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--deep2);padding:4px;border-radius:12px}
+#houses button{background:none;min-height:40px;padding:0 6px}
+#houses button[aria-pressed=true]{background:#fff}
+.row{display:grid;grid-template-columns:5.1rem minmax(0,1fr) 2.7rem;align-items:center;gap:10px;width:100%;padding:0 10px;text-align:left;background:none;margin-top:4px}
+.row b{font-weight:500}
+.row i{height:14px;border-radius:4px;background:var(--deep2);display:block;overflow:hidden}
+.row u{display:block;height:100%;background:var(--sea)}
+.row span{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.row[aria-pressed=true] i{background:#d5e4e6}
+.row[aria-pressed=true] u{background:#1590ad}
+#chart{display:block;width:100%;height:92px;margin-top:14px}
+#chart .s{fill:var(--sea)}#chart .b{stroke:#7fa6aa;stroke-width:1.5}#chart .f{fill:#fff;opacity:.13}
+#chart text{fill:var(--soft);font-size:13px}#chart .h{fill:#fff}
+p{margin:0}
+.t{font-size:14px;color:var(--soft)}
+.t+.t{margin-top:8px}
+label{display:block;font-weight:500;margin-bottom:6px}
+select{width:100%;background:var(--deep2);appearance:none;padding-right:38px;background-image:linear-gradient(45deg,#0000 50%,#fff 50%),linear-gradient(-45deg,#0000 50%,#fff 50%);background-size:7px 7px;background-position:right 21px center,right 14px center;background-repeat:no-repeat}
+option{background:var(--deep2);color:#fff}
+.g{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#clock{float:right;font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--clay);cursor:pointer}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--clay);margin:0}
+#fold{display:none}
+#pad{display:none;position:absolute;right:18px;bottom:76px;width:92px;height:92px;border-radius:50%;background:#0b343d59;border:2px solid #ffffff80;touch-action:none}
+#nub{position:absolute;inset:27px;border-radius:50%;background:#ffffffd9}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details a{color:var(--sea)}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;padding:24px;background:var(--deep);transition:opacity .5s;z-index:5}
+#load h1{font-size:clamp(28px,5vw,48px)}
+#load div{height:6px;border-radius:3px;background:var(--deep2);overflow:hidden}
+#bar{display:block;height:100%;width:0;background:var(--sea)}
+.ready #load{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+@media(min-width:861px) and (max-width:1100px){#views button{padding:0 11px}}
+@media(min-width:861px) and (max-width:1020px){#navs #views{gap:4px}#views button{padding:0 7px}}
+@media(max-width:860px){
+body{grid-template-columns:minmax(0,1fr) 290px}
+aside{padding:10px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 14px;gap:18px}
+.folded aside>:not(#fold){display:none}
+#fold{display:block;background:var(--deep2);flex:none}
+#navs{right:0}
+#navs nav{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;scrollbar-width:none;padding-right:18px}
+#navs button{flex:none}
+#floors{position:sticky;left:0;z-index:1;margin:0;padding:0;border-radius:10px;background:var(--deep);box-shadow:6px 0 8px #0b343d99}
+#floors button{padding:0 11px}
+.wide{display:none}
+.tight{display:inline}
+[data-in]:not([data-in=""]):not(.touring) #pad{bottom:128px}
+#tour{padding-right:max(18px,env(safe-area-inset-right))}
+#tour>button{min-width:44px;padding:0 13px}
+#tour>button span{display:none}
+#legs{grid-template-columns:1fr 1fr 1fr 1.25fr}
+#legs button{padding:0 2px 5px}
+#legs i{left:8px;right:8px}
+#cap{top:max(12px,env(safe-area-inset-top))}
+}
+@media(max-width:860px) and (orientation:portrait){
+body,body.folded,body.touring{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+aside{max-height:46dvh;padding-left:18px;padding-right:18px}
+}
+@media(max-width:860px) and (orientation:landscape){
+body.folded:not(.touring){grid-template-columns:minmax(0,1fr) auto}
+.folded aside{padding:8px max(8px,env(safe-area-inset-right)) 8px 8px}
+.folded #fold{writing-mode:vertical-rl;flex:1;width:44px;padding:0}
+}
+@media(pointer:coarse){[data-mode=eye] #pad{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="">
+<main id="stage">
+<canvas id="view" tabindex="0" aria-label="Трёхмерная сцена: три дома на склоне, гора и море"></canvas>
+<div id="veil"></div>
+<div id="tags" aria-hidden="true"></div>
+<header id="cap"><h1>Три дома над морем</h1><p><span id="where"></span><br><span id="note"></span></p></header>
+<div id="pad" aria-hidden="true"><div id="nub"></div></div>
+<div id="navs"><nav id="rooms" aria-label="Комнаты"><span id="floors" role="group" aria-label="Этаж"><button data-n="b" aria-label="Нижний этаж"><span class="wide">Нижний</span><span class="tight">Низ</span></button><button data-n="g" aria-label="1-й этаж">1‑й<span class="wide"> этаж</span></button><button data-n="u" aria-label="2-й этаж">2‑й<span class="wide"> этаж</span></button><button data-n="r">Крыша</button></span><span id="list" role="group" aria-label="Комнаты этажа"></span></nav>
+<nav id="views" aria-label="Готовые виды"><button data-v="overview">Обзор</button><button data-v="tour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1.2v13.6L14.5 8z"/></svg>Румтур</button><button data-v="inside">Внутри дома</button><button data-v="street">С улицы</button><button data-v="garden">Из сада</button><button data-v="top">Сверху</button><button data-v="hill">От моря</button></nav>
+<div id="tour" role="group" aria-label="Румтур"><button id="play" aria-label="Пауза"><svg class="i1" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1.5h4v13h-4zM9.5 1.5h4v13h-4z"/></svg><svg class="i2" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1.2v13.6L14.5 8z"/></svg><svg class="i3" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2V-.6L3.6 3.3 8 7.2V4.4a4.3 4.3 0 1 1-4.3 4.3H1.5A6.5 6.5 0 1 0 8 2.2z"/></svg><span>Пауза</span></button>
+<div id="legs"><button>1‑й<span class="wide"> этаж</span><i><u></u></i></button><button aria-label="Нижний этаж"><span class="wide">Нижний</span><span class="tight">Низ</span><i><u></u></i></button><button>2‑й<span class="wide"> этаж</span><i><u></u></i></button><button>Крыша<i><u></u></i></button></div>
+<button id="quit" aria-label="Закончить"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 3.6 3.6 2.2 8 6.6l4.4-4.4 1.4 1.4L9.4 8l4.4 4.4-1.4 1.4L8 9.4l-4.4 4.4-1.4-1.4L6.6 8z"/></svg><span>Закончить</span></button></div></div>
+</main>
+<aside>
+<button id="fold" aria-expanded="true">Скрыть панель</button>
+<section>
+<h2>Сколько моря видно</h2>
+<div id="houses" role="group" aria-label="Дом"><button data-k="1">Дом 1</button><button data-k="2">Дом 2</button><button data-k="3">Дом 3</button></div>
+<div id="rows" role="group" aria-label="Этаж"></div>
+<svg id="chart" role="img" aria-label="Высота полосы моря по сторонам света"></svg>
+<p class="t" id="sum"></p>
+<p class="t">Нажмите на этаж, чтобы встать на балкон. 1° по высоте — ширина мизинца на вытянутой руке.</p>
+</section>
+<section class="g">
+<div><label for="trees">Деревья вокруг</label><select id="trees"><option value="0">Как сейчас</option><option value="1">Подросли ещё на 5 м</option><option value="2">Без деревьев</option></select></div>
+</section>
+<section>
+<label for="hour">Время <span id="clock"></span></label>
+<input id="hour" type="range" min="5" max="22" step="0.05" value="16">
+<div class="two"><select id="season" aria-label="Время года"><option value="172">21 июня</option><option value="265">22 сентября</option><option value="355">21 декабря</option></select><button id="dusk" style="background:var(--clay);color:#1c0d06;font-weight:600">На закат</button></div>
+<p class="t" id="sunset" style="margin-top:10px"></p>
+</section>
+<section>
+<label class="ck"><input id="edge" type="checkbox" checked>Граница участка</label>
+<label class="ck"><input id="names" type="checkbox" checked>Подписи</label>
+<details><summary>Как управлять и что учтено</summary>
+<p class="t">Румтур: камера сама проходит дом от дороги до террасы на крыше, примерно за три минуты. Дом выбирается вверху этой панели. Полоса внизу картинки переносит на другой этаж. Если нажать на картинку, камера остановится, и дальше можно осмотреться или пройтись самому. Кнопка «Продолжить» вернёт на маршрут.</p>
+<p class="t">Мышь или палец — повернуть, колесо или два пальца — приблизить, правая кнопка — сдвинуть. В комнатах, на балконах, в саду и на улице можно ходить: клавиши W A S D или круг на экране телефона. По лестнице между этажами идите так же, прямо вперёд. Входная дверь и двери на балконы, на террасы и в сад открываются сами, когда вы подходите.</p>
+<p class="t">Комнаты на всех трёх этажах и на крыше: стены, окна, двери, лестница и места мебели по проекту. Отделка, кухни, сама мебель и свет — эскиз, в проекте их нет. Душ в ванной на крыше и мебель на террасе добавлены как предложение.</p>
+<p class="t">Дома ещё не построены. Их размеры и места на участке взяты из проекта, по подписанным на плане посадки расстояниям. Рельеф: съёмка участка и открытые данные высот, проверенные лазерными измерениями; возможная ошибка по высоте около 1,5 м. Деревья: карта высот 2017 года с поправкой на рост по фотографиям 2022 года, листва летняя. Дома стоят как в проекте: все три на одной высоте, полы первых этажей примерно на 1 м ниже дороги. Форма двора, подпорные стены и посадки — эскиз, для стройки нужен расчёт инженера.</p>
+<p class="t">Дороги и соседние дома: © участники OpenStreetMap, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">лицензия ODbL</a>.</p>
+<p class="t">Рельеф: produced using Copernicus WorldDEM‑30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Организации, отвечающие за программу Copernicus по закону или по поручению, не несут ответственности за любое использование Copernicus WorldDEM‑30. The original data used for this product have been supplied by JAXA’s ALOS World 3D (AW3D30). NASADEM и ICESat‑2, NASA. GEDTM30 v1.2, Ho и Hengl, OpenGeoHub, <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" target="_blank" rel="noopener">CC BY 4.0</a>, с изменениями.</p>
+<p class="t">Деревья: карта высоты крон CHMv2, Meta и World Resources Institute, 2026, CC BY 4.0, снимки © 2016 Vantor, с изменениями. Цвет земли: изменённые данные Copernicus Sentinel, 2026.</p>
+<p class="t">Модели машин с Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" target="_blank" rel="noopener">CC BY 4.0</a>: <a href="https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9" target="_blank" rel="noopener">Volvo S90 Recharge</a>, автор lazercar; <a href="https://sketchfab.com/3d-models/free-honda-e-detailed-interior-2021-814cf3f8cfd64594b1c4f96e873c3cef" target="_blank" rel="noopener">Honda e</a>, автор Xlay3D; <a href="https://sketchfab.com/3d-models/dacia-duster-low-poly-ea275644cd634593b6a97eacf0ede405" target="_blank" rel="noopener">Dacia Duster</a>, автор solid3DDD. Изменены: упрощены, перекрашены, убраны эмблемы и номера.</p>
+<p class="t">Мебель, светильники, ковры, картины, зеркала и посуда: <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html" target="_blank" rel="noopener">Amazon Berkeley Objects</a>, данные, изображения и 3D‑модели — Amazon.com, <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" target="_blank" rel="noopener">CC BY 4.0</a>. Модели с Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" target="_blank" rel="noopener">CC BY 4.0</a>: унитаз <a href="https://sketchfab.com/3d-models/hd177a-455028add66d48e7ae391beda0a6dae6" target="_blank" rel="noopener">HD177A</a>, автор wadeedchishty; раковина <a href="https://sketchfab.com/3d-models/aquaterm170-el13-4-zn-z-120-v1-6441fe1ec6744bacaafd3b21c424fc91" target="_blank" rel="noopener">Aquaterm170</a>, автор KRONZI; мойка <a href="https://sketchfab.com/3d-models/lagom-t34-b6cf6cc2083443e6a92f5fa5718a2b8d" target="_blank" rel="noopener">LAGOM‑T34</a>, автор Stala; душ <a href="https://sketchfab.com/3d-models/99727-310addd9d480470484bad732b7a44bf2" target="_blank" rel="noopener">99727</a>, автор standardhidraulica; кофемашина <a href="https://sketchfab.com/3d-models/coffee-machine-62e99b3760e84e4193857f0d7c1bafdb" target="_blank" rel="noopener">Coffee Machine</a>, автор Whitend; стиральная машина <a href="https://sketchfab.com/3d-models/4-a2dce5767c2941988e3bd90e41ba80c9" target="_blank" rel="noopener"><bdi>غساله4</bdi></a>, автор eyes360vr; одежда <a href="https://sketchfab.com/3d-models/none-6df08ef8a8504504911ef520cd870aa8" target="_blank" rel="noopener">Hangers W Clothes</a>, автор melaamory, и <a href="https://sketchfab.com/3d-models/none-117fc4a6e8304a858dfaf2adc2c782a0" target="_blank" rel="noopener">Hanging Shirt By Camille Kleinman</a>, автор camillekleinman. Модели упрощены, часть деталей перекрашена. Дерево и ткань: Poly Haven, CC0.</p>
+</details>
+</section>
+</aside>
+<div id="load"><h1>Три дома<br>над морем</h1><div><span id="bar"></span></div><p><span id="say">Загружаю рельеф, дома и деревья</span> <span id="pct"></span></p></div>
+<script>SIZES={"tex/marble.jpg": 309182, "tex/wood.jpg": 193206, "tex/stone.jpg": 194621, "tex/deck.jpg": 39576, "tex/floor.jpg": 45469, "tex/concrete.jpg": 35429, "tex/paver.jpg": 181552, "tex/step.jpg": 49093, "tex/grass.jpg": 369334, "tex/land1.jpg": 998156, "tex/land2.jpg": 944890, "tex/land3.jpg": 290680, "tex/tiles.jpg": 13993, "tex/facade.jpg": 7317, "tex/ao.jpg": 138400, "tex/detail_grass.jpg": 110750, "tex/water_n.jpg": 114730, "tex/implight.jpg": 163712, "tex/leaves.webp": 105530, "tex/impostor.webp": 178764, "tex/car_d.webp": 45294, "tex/car_n.webp": 126602, "tex/car_r.webp": 18742, "data/scene.json": 64196, "data/scene.bin.gz": 4346277};VERSION='322a2106'</script>
+<script type="module" src="app.js?v=322a2106"></script>
+</body>
+</html>
